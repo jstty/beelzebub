@@ -1,6 +1,6 @@
 # Beelzebub 2.0 modernization status
 
-This branch contains the in-progress 2.0 TypeScript rewrite. The original 1.x implementation remains on `master` until the release is accepted.
+This branch contains the in-progress 2.0 TypeScript rewrite. The original 1.x implementation remains on `main` until the release is accepted.
 
 ## Release baseline
 

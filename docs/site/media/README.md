@@ -24,7 +24,7 @@ Production deployment uses `npm run site:deploy`. It replaces the live content c
 
 ## GitHub Actions deployment
 
-Pull requests into `master` run the full test matrix and coverage gate. CI creates
+Pull requests into `main` run the full test matrix and coverage gate. CI creates
 or updates one PR comment with the statement, branch, function, and line coverage
 summary. After those checks pass, same-repository PRs deploy the validated site
 artifact to an expiring Firebase preview channel and receive the preview URL
@@ -32,7 +32,7 @@ through the Firebase action's PR comment. Firebase credentials are deliberately
 unavailable to forked and Dependabot pull requests, so preview deployment is
 skipped for those PRs.
 
-After CI succeeds for a push to `master`, the production workflow checks out that
+After CI succeeds for a push to `main`, the production workflow checks out that
 exact tested commit, downloads its validated site artifact, and deploys it to the
 Firebase `live` channel for `beelzebub.io`.
 
