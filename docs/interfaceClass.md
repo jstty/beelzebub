@@ -1,74 +1,45 @@
-# beelzebub - Task Class (v1.0.4)
+# Interface task classes
 
-<!-- div class="toc-container" -->
+`InterfaceTasks` is a lightweight base for objects that can replace or adapt a task group. It extends `BzTasks`, so interface classes use the same naming, configuration, hooks, logging, and composition APIs.
 
-<!-- div -->
+```ts
+import bz, { InterfaceTasks, type BeelzebubConfig } from 'beelzebub';
 
-## `Methods`
-* <a href="#$replaceWith">`$replaceWith`</a>
-
-<!-- /div -->
-
-<!-- /div -->
-
-<!-- div class="doc-container" -->
-
-<!-- div -->
-
-## `Methods`
-
-<!-- div -->
-
-<h3 id="$replaceWith"><a href="#$replaceWith">#</a>&nbsp;<code>$replaceWith()</code></h3>
-[&#x24C8;](../lib/bzTasks.js#L19 "View in source") [&#x24C9;][1]
-
-This needs to be Extented
-
-#### Example
-```js
-  let Beelzebub = require('../../');
-  let bz = Beelzebub(options || { verbose: true });
-
-  class MyCustomTasks1 extends Beelzebub.Tasks {
-    task1 () {
-      this.logger.log('MyCustomTasks1 task1');
-    }
+class DeploymentInterface extends InterfaceTasks {
+  constructor(config: BeelzebubConfig = {}) {
+    super(config);
+    this.$setName('deploy');
   }
 
-  class MyCustomTasks2 extends Beelzebub.Tasks {
-    task1 () {
-      this.logger.log('MyCustomTasks2 task1');
-    }
+  preview(): void {
+    this.logger.log('deploy preview');
   }
+}
 
-  class MyTasks extends Beelzebub.InterfaceTasks {
-    $replaceWith (config) {
-      let tasksClass = null;
-
-      if (config.interfaceType === 'MyCustomTasks1') {
-        tasksClass = MyCustomTasks1;
-      }
-      else if (config.interfaceType === 'MyCustomTasks2') {
-        tasksClass = Promise.resolve(MyCustomTasks2);
-      }
-
-      return tasksClass;
-    }
-  }
-
-  bz.add(MyTasks, { interfaceType: 'MyCustomTasks2' });
-  let p = bz.run('MyTasks.task1');
-/* Output:
-MyCustomTasks2 task1
-*/
-
+bz.add(DeploymentInterface);
+await bz.run('deploy.preview');
 ```
----
 
-<!-- /div -->
+## Replacing an implementation
 
-<!-- /div -->
+Override `$replaceWith(config)` when an interface task should construct or return a concrete implementation for a configuration.
 
-<!-- /div -->
+```ts
+import { BzTasks, InterfaceTasks, type BeelzebubConfig } from 'beelzebub';
 
- [1]: #methods "Jump back to the TOC."
+class LocalDeployment extends BzTasks {
+  publish(): void {
+    this.logger.log('published locally');
+  }
+}
+
+class DeploymentInterface extends InterfaceTasks {
+  $replaceWith(_config: BeelzebubConfig): typeof LocalDeployment {
+    return LocalDeployment;
+  }
+}
+```
+
+`$replaceWith` returns `unknown` at the framework boundary. Implementations should return a `BzTasks` constructor or a promise resolving to one, and should use a concrete return type in subclasses.
+
+For inherited task APIs, see [Task classes](./taskClass.md). For exact signatures, see the generated [InterfaceTasks reference](./site/classes/InterfaceTasks.html).
