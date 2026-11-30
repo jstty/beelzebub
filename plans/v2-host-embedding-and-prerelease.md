@@ -35,7 +35,7 @@ Baseline: `dev/v2.0` at `e414a7e` plus branch `release/v2-next-prerelease`, insp
 1. On npmjs.com, open `beelzebub` → Settings → Trusted publishing and add a GitHub Actions publisher: owner `jstty`, repository `beelzebub`, workflow filename `release.yml`, environment `npm-publish`.
 2. In GitHub, create the `npm-publish` environment with a required reviewer. Optionally restrict its deployment tags to `v2.*`.
 3. After the first successful OIDC publish, optionally set the npm package's publishing access to require two-factor authentication and disallow tokens.
-4. GitHub only offers `workflow_dispatch` for workflows on the default branch. Until `release.yml` reaches `master`, re-run a failed release by re-running the workflow run, or by deleting and re-pushing the tag. Tag pushes work from any branch because GitHub reads the workflow from the tagged commit.
+4. GitHub only offers `workflow_dispatch` for workflows on the default branch. Until `release.yml` reaches `main`, re-run a failed release by re-running the workflow run, or by deleting and re-pushing the tag. Tag pushes work from any branch because GitHub reads the workflow from the tagged commit.
 
 ### Release commands
 
@@ -58,7 +58,7 @@ git push origin dev/v2.0
 git tag v2.0.0-next.2 && git push origin v2.0.0-next.2
 ```
 
-Final: merge the 2.0 PR into `master`, bump to `2.0.0` there, and tag `v2.0.0` on `master`. The workflow refuses `latest` from any commit outside `master`/`main`.
+Final: merge the 2.0 PR into `main`, bump to `2.0.0` there, and tag `v2.0.0` on `main`. The workflow refuses `latest` from any commit outside `main` (or the pre-rename `master`).
 
 A local `npm publish --dry-run` fails in `prepublishOnly`. npm exports `npm_config_dry_run=true` to lifecycle scripts, so the `npm pack` that `attw --pack .` (in `validate-pkg`) runs is also a dry run, writes no tarball, and `attw` fails with `ENOENT`. A real publish is unaffected. To rehearse locally, run `npm run check`, then `npm publish --dry-run --tag next --ignore-scripts`. Pointing `validate-pkg` at a tarball it packs itself would remove the caveat.
 
@@ -464,4 +464,4 @@ Beelzebub stays a single-process task engine. Durability and loops belong to Hyp
 3. Land the "before rc" items, publishing `next` builds as needed.
 4. Both consumers validate a `next` build that includes them.
 5. Publish `2.0.0-rc.1`; the API is frozen.
-6. Merge the 2.0 PR into `master`, then tag `v2.0.0` there; it becomes `latest`.
+6. Merge the 2.0 PR into `main`, then tag `v2.0.0` there; it becomes `latest`.
