@@ -21,7 +21,7 @@ Tasks are **Modular, Extendable, Testable, Manageable, and Fire Resistant!**
 - **TypeScript 7** compilation, declarations, and strict checking
 - **TC39 standard decorators** — no Babel and no `experimentalDecorators`
 - **Legacy async/build dependencies removed** — native promises, streams, argument parsing, and ES2024 APIs replace `co`, `when`, `yargs`, Lodash, and related packages
-- **Vitest 4** test suite (replaces Mocha/Chai)
+- **Vitest 5** test suite (replaces Mocha/Chai)
 - **Embeddable** — cancellation through an `AbortSignal`, typed host services (`$context`), live pipeline step events, and typed step values for applications that run Beelzebub in-process
 - **Async/await tasks** are first-class. Generator tasks (`* task()` with `yield`) still supported for legacy compatibility, but no longer require `co`
 
@@ -67,15 +67,13 @@ Tasks are **Modular, Extendable, Testable, Manageable, and Fire Resistant!**
 
 ## API
 ```shell
-npm install beelzebub@rc
+npm install beelzebub
 ```
 
-2.0 is a release candidate. `beelzebub@rc` installs the newest `2.0.0-rc.N` build. The API is
-frozen, and only fixes land before 2.0.0; pin an exact version (for example `2.0.0-rc.1`) in
-applications. The `latest` dist-tag, and a plain `npm install beelzebub`, remain on 1.x until
-2.0.0 is released.
+2.0 is the current release on the npm `latest` dist-tag. Projects on 1.x upgrade with
+`npm install beelzebub@^2`; see the [migration guide](./MIGRATION.md).
 
-To try the unreleased 2.0 branch directly from GitHub:
+To try unreleased changes directly from GitHub:
 
 ```json
 {
@@ -89,7 +87,7 @@ Git installs run the package's `prepare` lifecycle and build the untracked `dist
 
 ## CLI
 ```shell
-npm install -g beelzebub@rc
+npm install -g beelzebub
 ```
 
 ---

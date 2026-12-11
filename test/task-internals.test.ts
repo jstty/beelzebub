@@ -166,6 +166,36 @@ describe('task execution internals', () => {
     await expect(tasks.execute(undefined, tasks)).resolves.toBeNull();
   });
 
+  it('throws rejected yields back into generators so catch and finally run', async () => {
+    const { tasks } = createTasks();
+    const calls: string[] = [];
+
+    function* recovers(): Generator<Promise<unknown>, string, unknown> {
+      try {
+        yield Promise.reject(new Error('first failure'));
+        calls.push('unreachable');
+      } catch (error) {
+        calls.push(`caught ${(error as Error).message}`);
+      } finally {
+        calls.push('recovers cleanup');
+      }
+      const value = yield Promise.resolve('after');
+      return String(value);
+    }
+
+    function* cleansUp(): Generator<Promise<unknown>, void, unknown> {
+      try {
+        yield Promise.reject(new Error('second failure'));
+      } finally {
+        calls.push('cleansUp cleanup');
+      }
+    }
+
+    await expect(tasks.execute(recovers, tasks)).resolves.toBe('after');
+    await expect(tasks.execute(cleansUp, tasks)).rejects.toThrow('second failure');
+    expect(calls).toEqual(['caught first failure', 'recovers cleanup', 'cleansUp cleanup']);
+  });
+
   it('runs default and function records and rejects unsupported records', async () => {
     const { tasks } = createTasks();
     tasks.$setDefault('alpha');

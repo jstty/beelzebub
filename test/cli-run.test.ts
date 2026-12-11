@@ -231,6 +231,69 @@ export default class BrokenTasks extends BzTasks {
     ).resolves.toBeDefined();
   });
 
+  it('runs the root default task when no task is named', async () => {
+    const directory = createTemporaryDirectory();
+    const { config, logger } = createTestConfig();
+    writeFileSync(
+      path.join(directory, 'root-default.mjs'),
+      `const BzTasks = globalThis.__beelzebubTestTasksBase;
+export default class RootTasks extends BzTasks {
+  constructor(config) {
+    super(config);
+    this.$useAsRoot();
+    this.$setDefault('build');
+  }
+  build() { this.logger.log('root-default-build'); }
+}
+`
+    );
+
+    await expect(
+      new BzCLI().run({ cwd: directory, file: 'root-default.mjs', config, args: [] })
+    ).resolves.toBeDefined();
+
+    expect(logger.messages('log')).toContain('root-default-build');
+    expect(process.exitCode).not.toBe(1);
+  });
+
+  it('parses global variables like task variables and keeps reserved options', async () => {
+    const directory = createTemporaryDirectory();
+    const { config, logger } = createTestConfig();
+    writeFileSync(
+      path.join(directory, 'globals.mjs'),
+      `const BzTasks = globalThis.__beelzebubTestTasksBase;
+export default class GlobalTasks extends BzTasks {
+  show() { this.logger.log('globals', JSON.stringify(this.$getGlobalVars())); }
+}
+`
+    );
+
+    await new BzCLI().run({
+      cwd: directory,
+      config,
+      args: [
+        '--file=globals.mjs',
+        '-v',
+        '--enabled=false',
+        '--count=3',
+        '--db.host=local',
+        '--tag=a',
+        '--tag=b',
+        'GlobalTasks.show'
+      ]
+    });
+
+    const line = logger.messages('log').find((message) => message.startsWith('globals '));
+    expect(JSON.parse(line!.slice('globals '.length))).toEqual({
+      enabled: false,
+      count: 3,
+      db: { host: 'local' },
+      tag: ['a', 'b'],
+      file: 'globals.mjs',
+      verbose: true
+    });
+  });
+
   it('loads the conventional beelzebub.js file when no file is specified', async () => {
     const directory = createTemporaryDirectory();
     writeFileSync(path.join(directory, 'package.json'), '{"type":"module"}\n');
