@@ -21,9 +21,9 @@ type FileLoader = {
 };
 
 for (const [group, entries] of Object.entries(testsList)) {
-  describe.sequential(group, () => {
+  describe(group, { concurrent: false }, () => {
     for (const [name, config] of Object.entries(entries)) {
-      describe.sequential(name, () => {
+      describe(name, { concurrent: false }, () => {
         const app: TestApp & { config?: any; file?: string } = {} as any;
         const exampleFile = path.join(examplesDir, group, `${name}.ts`);
 

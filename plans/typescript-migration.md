@@ -12,7 +12,7 @@ This branch contains the in-progress 2.0 TypeScript rewrite. The original 1.x im
 | Compiler | TypeScript 7 |
 | Compiler API bridge | TypeScript 6 compatibility package |
 | Modules | Native ESM and callable CommonJS entry points |
-| Tests | Vitest 4 with V8 coverage |
+| Tests | Vitest 5 with V8 coverage |
 | Lint/format | ESLint 10 and Prettier 3 |
 | Documentation | TypeDoc plus maintained Markdown guides |
 

@@ -2,7 +2,7 @@
 
 Notable project changes are documented here. The format follows Keep a Changelog and the project uses semantic versioning.
 
-## 2.0.0 - Unreleased
+## 2.0.0 - 2026-12-10
 
 ### Prereleases
 
@@ -23,13 +23,16 @@ Notable project changes are documented here. The format follows Keep a Changelog
   dist-tag (`npm install beelzebub@rc`). Hypersmith and bzci.ai both run on `2.0.0-next.3`, which
   has the same API.
 
+`2.0.0` has the `2.0.0-rc.1` API with refreshed dependencies. It is published on the npm `latest`
+dist-tag, so `npm install beelzebub` installs 2.x.
+
 ### Added
 
 - First-class TypeScript declarations and declaration maps.
 - Native ESM and callable CommonJS package exports, and a `beelzebub/package.json` export.
 - TC39 standard task decorators.
 - TypeScript 7 compilation with a temporary TypeScript 6 tooling compatibility layer.
-- Vitest 4 tests, 90% coverage thresholds, tarball consumer tests, and Node 22/24/26 CI.
+- Vitest 5 tests, 90% coverage thresholds, tarball consumer tests, and Node 22/24/26 CI.
 - TypeDoc API documentation and a dedicated 1.x migration guide.
 - A new responsive product website with an expanded example library, integrated API reference,
   Firebase Hosting configuration, preview deployment, and automated static-site validation.
@@ -86,6 +89,10 @@ Notable project changes are documented here. The format follows Keep a Changelog
 ### Security
 
 - Updated all direct tooling dependencies and regenerated lockfiles.
+- Refreshed dependencies for 2.0.0: `@actions/artifact` 6.3.1, `@actions/cache` 6.3.0,
+  `cross-spawn` 7.1.2, Vitest 5.1.2, and transitive `fast-xml-parser` 5.12.1. This clears the
+  `cross-spawn`, `fast-xml-parser`, and `@vitest/mocker` advisories. `cross-spawn` stays on 7.x
+  because 8.x requires Node 22.13.
 - Removed vulnerable example and documentation-development dependencies.
 - Added root and example audit gates.
 - The examples audit allows GHSA-vfj7-8cjw-p6xm (`braces`, which has no fixed release) until a fix
