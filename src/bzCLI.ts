@@ -135,8 +135,9 @@ export class BzCLI {
 
     const runTasks = this._convertCLIArgsToTasks(argsObj.taskOptions);
     try {
+      // With no task named, run() falls back to the root default task.
       const [first, ...rest] = runTasks;
-      if (first !== undefined) await bz.run(first, ...(rest as unknown[]));
+      await (first === undefined ? bz.run() : bz.run(first, ...(rest as unknown[])));
     } catch (e) {
       console.error(e);
       process.exitCode = 1;
@@ -257,9 +258,21 @@ export class BzCLI {
     }
   }
 
+  /**
+   * Global variables use the same yargs-style parsing as task variables
+   * (dotted keys, repeated flags, and number/boolean coercion). Reserved
+   * Beelzebub options keep their typed values under their long names.
+   */
   protected _convertRootCLIArgs(rootOptions: string[]): Record<string, unknown> {
+    const vars = this._looseParse(rootOptions);
     const parsed = this._safeParse(rootOptions, ROOT_OPTIONS, true);
-    return structuredClone(parsed.values) as Record<string, unknown>;
+    for (const [name, def] of Object.entries(ROOT_OPTIONS)) {
+      delete vars[name];
+      if (def.alias) delete vars[def.alias];
+      const value = (parsed.values as Record<string, unknown>)[name];
+      if (value !== undefined) vars[name] = value;
+    }
+    return vars;
   }
 
   /**

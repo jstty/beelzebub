@@ -1035,7 +1035,8 @@ function toError(error: unknown): Error {
 /**
  * Drive a generator function as if it were async — `yield`ed promises are
  * awaited, their resolved value is sent back into the generator, and the
- * final return value is resolved. Replaces `co()`.
+ * final return value is resolved. A rejected yield is thrown back into the
+ * generator, so its `catch` and `finally` blocks run as they did under `co()`.
  */
 async function driveGenerator(
   fn: GeneratorFunction,
@@ -1047,10 +1048,19 @@ async function driveGenerator(
     args
   );
   let next = iter.next();
-  let sent: unknown;
   while (!next.done) {
     const value = next.value;
-    sent = util.isPromise(value) ? await value : value;
+    if (!util.isPromise(value)) {
+      next = iter.next(value);
+      continue;
+    }
+    let sent: unknown;
+    try {
+      sent = await value;
+    } catch (error) {
+      next = iter.throw(error);
+      continue;
+    }
     next = iter.next(sent);
   }
   return next.value;
