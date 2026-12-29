@@ -70,7 +70,7 @@ export class BzCLI {
     let allTasks: unknown[] = [];
 
     const currentDir = cwd || process.cwd();
-    const bz = new Beelzebub(config || { verbose: true });
+    const bz = new CLIApplication(config || { verbose: true });
     util.setInstance(bz);
 
     const argsObj = this._breakApartTasksVarsInArgs(args);
@@ -118,10 +118,17 @@ export class BzCLI {
       return undefined;
     }
 
-    if (showHelp) {
+    const taskNames = Object.keys(argsObj.taskOptions);
+    const missing = showHelp ? undefined : taskNames.find((name) => !bz.hasTaskPath(name));
+    if (missing !== undefined) {
+      console.error(`task name not found: "${missing}"`);
+      process.exitCode = 1;
+    }
+
+    if (showHelp || missing !== undefined) {
       // Build a merged option map with task-level options for help display.
       const allOptions: OptionMap = { ...ROOT_OPTIONS };
-      for (const taskName of Object.keys(argsObj.taskOptions)) {
+      for (const taskName of taskNames) {
         const varDefs = bz.getVarDefsForTaskName(taskName);
         if (varDefs) this._collectTaskOptions(taskName, varDefs, '', allOptions);
       }
@@ -407,6 +414,22 @@ export class BzCLI {
       lines.push('');
     }
     process.stdout.write(`${lines.join('\n')}\n`);
+  }
+}
+
+// Check the registry directly: the display tree can hide the root, and
+// tasks without variable definitions are still runnable.
+class CLIApplication extends Beelzebub {
+  hasTaskPath(taskName: string): boolean {
+    let group = this._rootTasks;
+    const parts = taskName.split('.');
+    for (const [index, name] of parts.entries()) {
+      if (index === parts.length - 1 && group.$hasTask(name)) return true;
+      if (!group.$hasSubTask(name)) return false;
+      group = group.$getSubTask(name)!;
+    }
+    // A group name on its own runs that group's default task.
+    return group.$hasTask('default');
   }
 }
 

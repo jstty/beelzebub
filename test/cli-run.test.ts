@@ -60,6 +60,8 @@ if (!BzTasks) throw new Error('test task base is unavailable');
 export default class FileTasks extends BzTasks {
   constructor(config) {
     super(config);
+    this.$setTaskHelpDocs('run', 'Run the file task');
+    this.$setDefault('run');
     this.$defineTaskVars('run', {
       count: { type: 'number', default: 1 },
       label: { type: 'string', describe: 'Task label' },
@@ -194,13 +196,49 @@ export default class TypeScriptTasks extends BzTasks {
     const app = await new BzCLI().run({
       cwd: directory,
       config,
-      args: ['./tasks.mjs', '--help', 'FileTasks.run']
+      args: ['./tasks.mjs', '--help', 'FileTasks.run', 'Missing']
     });
 
     expect(app).toBeDefined();
     const output = stdout.mock.calls.flat().join('');
     expect(output).toContain('FileTasks.run Options:');
     expect(output).toContain('--nested.enabled');
+    expect(process.exitCode).not.toBe(1);
+  });
+
+  it.each(['Missing', 'FileTasks.typo', 'FileTasks.run.extra'])(
+    'prints help and fails before running any task when %s is unknown',
+    async (name) => {
+      const directory = createTemporaryDirectory();
+      writeTasksModule(directory);
+      const { config, logger, helpLogger } = createTestConfig();
+      const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      await new BzCLI().run({
+        cwd: directory,
+        config,
+        file: 'tasks.mjs',
+        args: ['FileTasks.run', name]
+      });
+
+      expect(error).toHaveBeenCalledWith(`task name not found: "${name}"`);
+      expect(process.exitCode).toBe(1);
+      expect(stdout).toHaveBeenCalledWith(expect.stringContaining('Beelzebub Options:'));
+      expect(helpLogger.messages('log').join(' ')).toContain('Run the file task');
+      expect(logger.messages('log').join(' ')).not.toContain('file-task');
+    }
+  );
+
+  it('accepts a task group with a default task', async () => {
+    const directory = createTemporaryDirectory();
+    writeTasksModule(directory);
+    const { config, logger } = createTestConfig();
+
+    await new BzCLI().run({ cwd: directory, config, file: 'tasks.mjs', args: ['FileTasks'] });
+
+    expect(logger.messages('log').join(' ')).toContain('file-task');
+    expect(process.exitCode).not.toBe(1);
   });
 
   it('reports initialization errors from loaded task classes', async () => {
